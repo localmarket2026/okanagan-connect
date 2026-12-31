@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okanagan Connect — Kelowna &amp; Okanagan Valley Business Directory</title>
+  <meta name="description" content="Discover trusted Kelowna and Okanagan Valley businesses, Kelowna Chamber of Commerce members, and local services on Okanagan Connect (okanaganconnect.ca). Automated self-serve business directory with automatic image resizing." />
+  <link rel="canonical" href="https://okanaganconnect.ca/" />
+  <meta property="og:site_name" content="Okanagan Connect" />
+  <meta property="og:title" content="Okanagan Connect — Kelowna &amp; Okanagan Valley Business Directory" />
+  <meta property="og:url" content="https://okanaganconnect.ca/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2315293d'/%3E%3Cpath d='M5 23.5L13.2 13.8L18.8 20L23.2 15.2L31 23.5Z' fill='%23e3961d'/%3E%3Cpath d='M5 26.2C9 24.4 13.5 27.6 18 25.8C22.5 24 27 27.4 31 25.6V30.5H5Z' fill='%234fa3d1'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-mark" data-nav="/">
+        <svg class="brand-icon" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#15293d" />
+          <path d="M5 23.5L13.2 13.8L18.8 20L23.2 15.2L31 23.5Z" fill="#e3961d" opacity="0.92" />
+          <path d="M5 26.2C9 24.4 13.5 27.6 18 25.8C22.5 24 27 27.4 31 25.6V30.5H5Z" fill="#4fa3d1" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">Okanagan Connect</span>
+          <span class="brand-sub">Kelowna &amp; Valley</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary Navigation">
+        <a href="/businesses" data-nav="/businesses">Directory</a>
+        <a href="/communities" data-nav="/communities">Communities</a>
+        <a href="/become-a-partner" data-nav="/become-a-partner">Add Your Business</a>
+        <a href="/admin/import" data-nav="/admin/import">Chamber Import</a>
+        <a href="/faqs" data-nav="/faqs">FAQs</a>
+      </nav>
+
+      <div class="header-actions" id="header-actions">
+        <a href="/portal" class="btn btn-ghost btn-sm" data-nav="/portal" id="nav-portal-btn">Partner Login</a>
+        <a href="/become-a-partner" class="btn btn-primary btn-sm" data-nav="/become-a-partner" id="nav-list-btn">List Business</a>
+      </div>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="/" data-nav="/">Home</a>
+      <a href="/businesses" data-nav="/businesses">Business Directory</a>
+      <a href="/communities" data-nav="/communities">Kelowna &amp; Communities</a>
+      <a href="/become-a-partner" data-nav="/become-a-partner">Add Your Business</a>
+      <a href="/admin/import" data-nav="/admin/import">Chamber Bulk Import</a>
+      <a href="/portal" data-nav="/portal">Partner Portal</a>
+      <a href="/admin" data-nav="/admin">Admin Console</a>
+      <a href="/faqs" data-nav="/faqs">FAQs</a>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="brand-mark brand-mark-light" data-nav="/">
+          <svg class="brand-icon" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#206998" />
+            <path d="M5 23.5L13.2 13.8L18.8 20L23.2 15.2L31 23.5Z" fill="#e8a73a" />
+            <path d="M5 26.2C9 24.4 13.5 27.6 18 25.8C22.5 24 27 27.4 31 25.6V30.5H5Z" fill="#89c9ea" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-title">Okanagan Connect</span>
+            <span class="brand-sub">okanaganconnect.ca</span>
+          </span>
+        </a>
+        <p class="footer-copy">
+          The automated local directory connecting residents, newcomers, and visitors with verified Kelowna businesses and Chamber of Commerce members—complete with automatic image optimization.
+        </p>
+        <div class="footer-cta-row">
+          <a href="/become-a-partner" class="btn btn-gold btn-sm" data-nav="/become-a-partner">List Your Business</a>
+          <a href="/admin/import" class="btn btn-outline-light btn-sm" data-nav="/admin/import">Chamber Importer</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore Kelowna</h4>
+        <a href="/businesses" data-nav="/businesses">Business Directory</a>
+        <a href="/businesses?chamber=1" data-nav="/businesses?chamber=1">Chamber Members</a>
+        <a href="/communities/kelowna" data-nav="/communities/kelowna">Kelowna Community</a>
+        <a href="/communities" data-nav="/communities">All Okanagan Communities</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>For Businesses</h4>
+        <a href="/become-a-partner" data-nav="/become-a-partner">Pricing &amp; Self-Serve Signup</a>
+        <a href="/portal" data-nav="/portal">Partner Portal</a>
+        <a href="/admin/import" data-nav="/admin/import">Chamber Member Import</a>
+        <a href="/admin" data-nav="/admin">Admin Console</a>
+        <a href="/faqs" data-nav="/faqs">FAQs &amp; Image Resizing</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Kelowna Office</h4>
+        <p class="footer-meta">Kelowna, British Columbia<br />Central Okanagan, Canada</p>
+        <p class="footer-meta">okanaganconnect.ca<br />hello@okanaganconnect.ca</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Okanagan Connect (okanaganconnect.ca). Built for Kelowna &amp; the Okanagan Valley.</span>
+      <span>Automatic WebP Image Resizing &amp; Self-Serve Directory</span>
+    </div>
+  </footer>
+
+  <!-- Interactive 16:9 Cover Crop Modal -->
+  <div class="modal-backdrop" id="crop-modal" hidden>
+    <div class="modal-card modal-crop">
+      <div class="modal-header">
+        <div>
+          <h3>Frame Your 16:9 Cover Photo</h3>
+          <p class="muted-sm">Drag to reposition or zoom. We automatically resize to 1600×900 &amp; 800×450 WebP.</p>
+        </div>
+        <button type="button" class="icon-close" id="crop-cancel-x" aria-label="Close">&times;</button>
+      </div>
+      <div class="crop-stage" id="crop-stage">
+        <canvas id="crop-canvas" width="720" height="405"></canvas>
+      </div>
+      <div class="crop-controls">
+        <label class="range-label">
+          <span>Zoom</span>
+          <input type="range" id="crop-zoom" min="1" max="2.6" step="0.02" value="1" />
+        </label>
+        <div class="crop-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="crop-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="crop-apply">Apply &amp; Auto-Resize</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/cropper.js"></script>
+  <script src="/js/pages-portal.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

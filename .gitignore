@@ -1,0 +1,7 @@
+node_modules/
+data/*.db
+data/*.db-journal
+public/uploads/
+.env
+.vercel/
+.DS_Store

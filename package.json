@@ -1,0 +1,20 @@
+{
+  "name": "okanagan-connect",
+  "version": "1.0.0",
+  "description": "Okanagan Connect (okanaganconnect.ca) — Automated Kelowna & Okanagan Valley Business Directory with Automatic Image Resizing and Chamber of Commerce Bulk Importer",
+  "main": "src/server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "csv-parse": "^5.6.0",
+    "express": "^5.1.0",
+    "multer": "^2.0.0",
+    "sharp": "^0.34.2"
+  }
+}
