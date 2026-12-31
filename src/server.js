@@ -58,7 +58,7 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const siteUrl = (process.env.SITE_URL || 'https://okanaganconnect.ca').replace(/\/+$/, '');
-  const staticUrls = ['/', '/businesses', '/communities', '/become-a-partner', '/faqs'];
+  const staticUrls = ['/', '/businesses', '/things-to-do', '/communities', '/become-a-partner', '/faqs'];
   const communityUrls = OKANAGAN_COMMUNITIES.map((c) => `/communities/${c.slug}`);
   const bizRows = db
     .prepare("SELECT slug, updated_at FROM businesses WHERE status = 'active' ORDER BY updated_at DESC")
@@ -1019,6 +1019,7 @@ const PAGE_ROUTES = [
   '/',
   '/businesses',
   '/businesses/:slug',
+  '/things-to-do',
   '/communities',
   '/communities/:slug',
   '/become-a-partner',

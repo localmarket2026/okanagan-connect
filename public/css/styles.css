@@ -1516,8 +1516,149 @@ textarea {
   border-radius: var(--radius-md);
 }
 
+/* ---- Things to Do — Monthly Okanagan Activity Guide ---- */
+.hero-compact {
+  min-height: 400px;
+  padding: 3.4rem 0 3.75rem;
+}
+
+.month-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}
+
+.month-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.month-pill.active {
+  background: hsl(38, 86%, 56%);
+  color: var(--navy-950);
+}
+
+.month-pill.upcoming {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.ttd-community-block {
+  margin-top: 2.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--border);
+}
+
+.ttd-community-block:first-of-type {
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: none;
+}
+
+.ttd-community-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.ttd-community-head p {
+  margin: 0.35rem 0 0;
+  max-width: 680px;
+}
+
+/* Balanced 6-col editorial grid: 2 top cards (span 3) + 3 bottom cards (span 2) = 5 cards with zero orphans */
+.ttd-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.ttd-card {
+  grid-column: span 2;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.3rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.ttd-card:nth-child(1),
+.ttd-card:nth-child(2) {
+  grid-column: span 3;
+}
+
+/* When filtered down to 1 or 2 items, keep clean widths */
+.ttd-grid .ttd-card:only-child {
+  grid-column: span 6;
+}
+
+.ttd-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.ttd-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ttd-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ttd-desc {
+  font-size: 0.9rem;
+  color: var(--ink-700);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.ttd-loc {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--bg-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--lake-600);
+}
+
 /* ---- Responsive Breakpoints ---- */
 @media (max-width: 1040px) {
+  .ttd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ttd-card,
+  .ttd-card:nth-child(1),
+  .ttd-card:nth-child(2),
+  .ttd-grid .ttd-card:only-child {
+    grid-column: span 1;
+  }
   .main-nav {
     display: none;
   }
@@ -1556,6 +1697,7 @@ textarea {
   .pricing-grid,
   .business-grid,
   .community-grid,
+  .ttd-grid,
   .footer-grid,
   .gallery-grid {
     grid-template-columns: 1fr;

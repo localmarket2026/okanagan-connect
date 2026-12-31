@@ -1026,6 +1026,8 @@
     } else if (pathname.startsWith('/businesses/')) {
       const slug = decodeURIComponent(pathname.slice('/businesses/'.length));
       await renderBusinessDetail(slug);
+    } else if (pathname === '/things-to-do') {
+      window.OkanaganThingsToDo.renderThingsToDo(mainEl, ctx);
     } else if (pathname === '/communities') {
       await renderCommunities(null);
     } else if (pathname.startsWith('/communities/')) {
