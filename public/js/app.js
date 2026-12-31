@@ -117,7 +117,6 @@
           }
           <div class="biz-card-badges">
             ${b.is_spotlight ? '<span class="badge badge-spotlight">Spotlight</span>' : b.is_featured ? '<span class="badge badge-featured">Featured</span>' : ''}
-            ${b.is_chamber_member ? '<span class="badge badge-chamber">Kelowna Chamber</span>' : ''}
             ${!b.is_claimed ? '<span class="badge badge-claim">Claimable</span>' : ''}
           </div>
         </a>
@@ -252,7 +251,7 @@
           <div class="hero-stats">
             <div><strong>${stats.totalListings}</strong> Active Businesses</div>
             <div><strong>${stats.activeCategoryCount}</strong> Dedicated Categories</div>
-            <div><strong>${stats.chamberMembers}</strong> Kelowna Chamber Members</div>
+            <div><strong>9</strong> Okanagan Communities</div>
             <div><strong>100%</strong> Auto-Resized WebP Imagery</div>
           </div>
         </div>
@@ -301,7 +300,6 @@
               <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                 <span class="badge badge-spotlight">Homepage Spotlight</span>
                 <span class="badge badge-category">${esc(spotlight.category_name)}</span>
-                ${spotlight.is_chamber_member ? '<span class="badge badge-chamber">Kelowna Chamber</span>' : ''}
               </div>
               <div style="display:flex;align-items:center;gap:0.9rem;margin-top:0.25rem;">
                 <div class="biz-logo-box">${spotlight.logo_url ? `<img src="${esc(spotlight.logo_url)}" alt="${esc(spotlight.name)}" />` : ''}</div>
@@ -610,7 +608,6 @@
                 <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                   <a href="/businesses?category=${esc(b.category_slug)}" class="badge badge-category" data-nav="/businesses?category=${esc(b.category_slug)}">${esc(b.category_name)}</a>
                   <span class="badge badge-muted">${esc(b.community)}, BC</span>
-                  ${b.is_chamber_member ? '<span class="badge badge-chamber">Kelowna Chamber Member</span>' : ''}
                   ${b.is_featured ? '<span class="badge badge-featured">Featured Partner</span>' : ''}
                 </div>
                 <h1>${esc(b.name)}</h1>
