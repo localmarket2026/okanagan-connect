@@ -1,17 +1,22 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { DatabaseSync } = require('node:sqlite');
-const { processImage, createSeedLogo } = require('./imageProcessor');
 
 const DATA_DIR = process.env.VERCEL
   ? path.join('/tmp', 'okanagan-connect-data')
   : path.join(__dirname, '..', 'data');
-fs.mkdirSync(DATA_DIR, { recursive: true });
 const DB_PATH = path.join(DATA_DIR, 'okanagan-connect.db');
 
-const db = new DatabaseSync(DB_PATH);
-db.exec('PRAGMA foreign_keys = ON;');
+let _db = null;
+function getDb() {
+  if (!_db) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const { DatabaseSync } = require('node:sqlite');
+    _db = new DatabaseSync(DB_PATH);
+    _db.exec('PRAGMA foreign_keys = ON;');
+  }
+  return _db;
+}
 
 const OKANAGAN_COMMUNITIES = [
   {
@@ -179,6 +184,7 @@ function estimateCoordinates(address = '', community = 'Kelowna', seedStr = '') 
 }
 
 function initSchema() {
+  const db = getDb();
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -275,6 +281,7 @@ function initSchema() {
 }
 
 function ensureCategory(categoryName) {
+  const db = getDb();
   const cleanName = String(categoryName || '').trim();
   if (!cleanName) {
     return ensureCategory('Local Business');
@@ -288,6 +295,7 @@ function ensureCategory(categoryName) {
 }
 
 function makeUniqueBusinessSlug(name) {
+  const db = getDb();
   const base = slugify(name);
   let candidate = base;
   let counter = 2;
@@ -297,20 +305,31 @@ function makeUniqueBusinessSlug(name) {
   return candidate;
 }
 
-function safeJson(str, fallback) {
+function safeJson(val, fallback) {
+  if (val === null || val === undefined || val === '') return fallback;
+  if (typeof val === 'object') return val;
   try {
-    return str ? JSON.parse(str) : fallback;
+    return JSON.parse(val);
   } catch {
     return fallback;
   }
 }
 
-function hydrateBusiness(row) {
+function hydrateBusiness(row, categoryLookup = null) {
   if (!row) return null;
-  const cat = db.prepare('SELECT name, slug FROM categories WHERE slug = ?').get(row.category_slug);
+  let categoryName = row.category_slug;
+  if (categoryLookup && typeof categoryLookup.get === 'function') {
+    categoryName = categoryLookup.get(row.category_slug) || row.category_slug;
+  } else if (categoryLookup && typeof categoryLookup === 'object') {
+    categoryName = categoryLookup[row.category_slug] || row.category_slug;
+  } else {
+    const db = getDb();
+    const cat = db.prepare('SELECT name, slug FROM categories WHERE slug = ?').get(row.category_slug);
+    if (cat) categoryName = cat.name;
+  }
   return {
     ...row,
-    category_name: cat ? cat.name : row.category_slug,
+    category_name: categoryName,
     extra_categories: safeJson(row.extra_categories, []),
     service_areas: safeJson(row.service_areas, ['Kelowna']),
     social_links: safeJson(row.social_links, {}),
@@ -328,38 +347,8 @@ function hydrateBusiness(row) {
   };
 }
 
-const DEFAULT_HOURS = {
-  Monday: '8:30 AM – 5:00 PM',
-  Tuesday: '8:30 AM – 5:00 PM',
-  Wednesday: '8:30 AM – 5:00 PM',
-  Thursday: '8:30 AM – 5:00 PM',
-  Friday: '8:30 AM – 5:00 PM',
-  Saturday: '9:00 AM – 3:00 PM',
-  Sunday: 'Closed',
-};
-
-async function seedIfEmpty() {
-  initSchema();
-
-  // Seed admin + sample partner accounts
-  let admin = db.prepare('SELECT * FROM users WHERE email = ?').get('admin@okanaganconnect.ca');
-  if (!admin) {
-    db.prepare('INSERT INTO users (email, full_name, password_hash, role) VALUES (?, ?, ?, ?)')
-      .run('admin@okanaganconnect.ca', 'Okanagan Connect Admin', hashPassword('Okanagan2026!'), 'admin');
-    admin = db.prepare('SELECT * FROM users WHERE email = ?').get('admin@okanaganconnect.ca');
-  }
-
-  let partner = db.prepare('SELECT * FROM users WHERE email = ?').get('partner@okanaganconnect.ca');
-  if (!partner) {
-    db.prepare('INSERT INTO users (email, full_name, password_hash, role) VALUES (?, ?, ?, ?)')
-      .run('partner@okanaganconnect.ca', 'Claire Henderson', hashPassword('Partner2026!'), 'partner');
-    partner = db.prepare('SELECT * FROM users WHERE email = ?').get('partner@okanaganconnect.ca');
-  }
-
-  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM businesses').get();
-  if (countRow.cnt > 0) return;
-
-  // Use pre-generated Sharp WebP assets in /seed/ for instant cold starts & Vercel CDN delivery
+function getSeedBusinesses(partnerUserId) {
+  // Pre-generated Sharp WebP assets in /seed/ for instant cold starts & CDN delivery
   const makeStaticCover = (key) => ({
     url: `/seed/cover-${key}-1600.webp`,
     thumbUrl: `/seed/cover-${key}-800.webp`,
@@ -374,7 +363,9 @@ async function seedIfEmpty() {
     summary: 'Auto-trimmed 400×400 square WebP',
   });
 
-  const seedBusinesses = [
+  const partner = { id: partnerUserId };
+
+  return [
     {
       name: 'Local Marketing Plus SEO',
       tagline: 'We Make The Phone Ring — Websites, AI Voice Assistants & Local SEO in Kelowna',
@@ -729,6 +720,31 @@ async function seedIfEmpty() {
       service_areas: ['Kelowna', 'West Kelowna', 'Lake Country', 'Peachland', 'Penticton'],
     },
   ];
+}
+
+async function seedIfEmpty() {
+  initSchema();
+  const db = getDb();
+
+  // Seed admin + sample partner accounts
+  let admin = db.prepare('SELECT * FROM users WHERE email = ?').get('admin@okanaganconnect.ca');
+  if (!admin) {
+    db.prepare('INSERT INTO users (email, full_name, password_hash, role) VALUES (?, ?, ?, ?)')
+      .run('admin@okanaganconnect.ca', 'Okanagan Connect Admin', hashPassword('Okanagan2026!'), 'admin');
+    admin = db.prepare('SELECT * FROM users WHERE email = ?').get('admin@okanaganconnect.ca');
+  }
+
+  let partner = db.prepare('SELECT * FROM users WHERE email = ?').get('partner@okanaganconnect.ca');
+  if (!partner) {
+    db.prepare('INSERT INTO users (email, full_name, password_hash, role) VALUES (?, ?, ?, ?)')
+      .run('partner@okanaganconnect.ca', 'Claire Henderson', hashPassword('Partner2026!'), 'partner');
+    partner = db.prepare('SELECT * FROM users WHERE email = ?').get('partner@okanaganconnect.ca');
+  }
+
+  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM businesses').get();
+  if (countRow.cnt > 0) return;
+
+  const seedBusinesses = getSeedBusinesses(partner.id);
 
   const insertStmt = db.prepare(`
     INSERT INTO businesses (
@@ -789,7 +805,7 @@ async function seedIfEmpty() {
 }
 
 module.exports = {
-  db,
+  getDb,
   OKANAGAN_COMMUNITIES,
   slugify,
   hashPassword,
@@ -798,5 +814,6 @@ module.exports = {
   ensureCategory,
   makeUniqueBusinessSlug,
   hydrateBusiness,
+  getSeedBusinesses,
   seedIfEmpty,
 };

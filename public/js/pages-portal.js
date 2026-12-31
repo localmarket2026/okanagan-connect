@@ -914,6 +914,15 @@ window.OkanaganPortalPages = (() => {
             <div>
               <h1>Kelowna Chamber Importer &amp; Directory Admin</h1>
               <p>Add Kelowna Chamber of Commerce members with logo, name, address, and their own category—every uploaded logo is automatically trimmed &amp; resized to 400×400 WebP.</p>
+              <div style="margin-top:0.55rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                <span class="badge ${overview.storageMode === 'supabase' ? 'badge-success' : 'badge-gold'}">
+                  ${overview.storageMode === 'supabase'
+                    ? 'Database: Supabase Postgres + Storage (Permanent)'
+                    : overview.storageMode === 'supabase-needs-schema'
+                      ? 'Database: Supabase Connected — Run schema.sql to Activate'
+                      : 'Database: Temporary SQLite (Connect Supabase to Persist)'}
+                </span>
+              </div>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
               <button type="button" class="btn btn-gold btn-sm" id="admin-test-email">

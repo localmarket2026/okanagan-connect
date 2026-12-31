@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const sharp = require('sharp');
+const { isSupabaseConfigured, uploadToSupabaseStorage } = require('./supabaseClient');
 
 const UPLOADS_ROOT = process.env.VERCEL
   ? path.join('/tmp', 'okanagan-connect-uploads')
@@ -26,6 +27,20 @@ async function assertNotBlankImage(buffer) {
       'Uploaded image appears completely blank or solid white. Please upload a valid logo or photo.'
     );
   }
+}
+
+/**
+ * Persists a Sharp-optimized WebP buffer either to Supabase Storage (permanent CDN URL)
+ * or to local disk when Supabase is not configured.
+ */
+async function persistWebp(folder, filename, buffer) {
+  if (isSupabaseConfigured()) {
+    const publicUrl = await uploadToSupabaseStorage(`${folder}/${filename}`, buffer, 'image/webp');
+    return publicUrl;
+  }
+  const targetPath = path.join(UPLOADS_ROOT, folder, filename);
+  fs.writeFileSync(targetPath, buffer);
+  return `/uploads/${folder}/${filename}`;
 }
 
 /**
@@ -58,9 +73,7 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
   if (preset === 'logo') {
     const filename = `${makeId('logo')}.webp`;
-    const targetPath = path.join(UPLOADS_ROOT, 'logos', filename);
 
-    // Safely attempt auto-trim of excess solid borders so tiny logos fill their square cleanly
     let workingBuffer = await sharp(buffer, { failOn: 'none' })
       .rotate()
       .ensureAlpha()
@@ -86,7 +99,7 @@ async function processImage(buffer, preset = 'cover', options = {}) {
       })
       .toBuffer();
 
-    const outInfo = await sharp({
+    const { data: outBuf, info: outInfo } = await sharp({
       create: {
         width: 400,
         height: 400,
@@ -96,8 +109,9 @@ async function processImage(buffer, preset = 'cover', options = {}) {
     })
       .composite([{ input: resizedInner, gravity: 'centre' }])
       .webp({ quality: 90, alphaQuality: 95 })
-      .toFile(targetPath);
+      .toBuffer({ resolveWithObject: true });
 
+    const url = await persistWebp('logos', filename, outBuf);
     const savingsPercent = Math.max(
       0,
       Math.round((1 - outInfo.size / Math.max(originalBytes, 1)) * 100)
@@ -105,8 +119,8 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
     return {
       preset: 'logo',
-      url: `/uploads/logos/${filename}`,
-      thumbUrl: `/uploads/logos/${filename}`,
+      url,
+      thumbUrl: url,
       originalWidth,
       originalHeight,
       originalBytes,
@@ -114,6 +128,7 @@ async function processImage(buffer, preset = 'cover', options = {}) {
       height: outInfo.height,
       bytes: outInfo.size,
       savingsPercent,
+      storage: isSupabaseConfigured() ? 'supabase' : 'local',
       summary: `Auto-trimmed & resized ${originalWidth}×${originalHeight} → ${outInfo.width}×${outInfo.height} WebP (${formatBytes(outInfo.size)})`,
     };
   }
@@ -122,12 +137,9 @@ async function processImage(buffer, preset = 'cover', options = {}) {
     const id = makeId('cover');
     const heroFile = `${id}-1600x900.webp`;
     const thumbFile = `${id}-800x450.webp`;
-    const heroPath = path.join(UPLOADS_ROOT, 'covers', heroFile);
-    const thumbPath = path.join(UPLOADS_ROOT, 'covers', thumbFile);
 
     let pipeline = sharp(buffer, { failOn: 'none' }).rotate();
 
-    // Support normalized interactive crop coordinates (0..1) from the client cropper
     if (
       options.crop &&
       typeof options.crop.x === 'number' &&
@@ -147,15 +159,21 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
     const croppedBuffer = await pipeline.toBuffer();
 
-    const heroInfo = await sharp(croppedBuffer)
-      .resize(1600, 900, { fit: 'cover', position: 'attention' })
-      .webp({ quality: 84 })
-      .toFile(heroPath);
+    const [{ data: heroBuf, info: heroInfo }, { data: thumbBuf }] = await Promise.all([
+      sharp(croppedBuffer)
+        .resize(1600, 900, { fit: 'cover', position: 'attention' })
+        .webp({ quality: 84 })
+        .toBuffer({ resolveWithObject: true }),
+      sharp(croppedBuffer)
+        .resize(800, 450, { fit: 'cover', position: 'attention' })
+        .webp({ quality: 82 })
+        .toBuffer({ resolveWithObject: true }),
+    ]);
 
-    await sharp(croppedBuffer)
-      .resize(800, 450, { fit: 'cover', position: 'attention' })
-      .webp({ quality: 82 })
-      .toFile(thumbPath);
+    const [url, thumbUrl] = await Promise.all([
+      persistWebp('covers', heroFile, heroBuf),
+      persistWebp('covers', thumbFile, thumbBuf),
+    ]);
 
     const savingsPercent = Math.max(
       0,
@@ -164,8 +182,8 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
     return {
       preset: 'cover',
-      url: `/uploads/covers/${heroFile}`,
-      thumbUrl: `/uploads/covers/${thumbFile}`,
+      url,
+      thumbUrl,
       originalWidth,
       originalHeight,
       originalBytes,
@@ -173,6 +191,7 @@ async function processImage(buffer, preset = 'cover', options = {}) {
       height: heroInfo.height,
       bytes: heroInfo.size,
       savingsPercent,
+      storage: isSupabaseConfigured() ? 'supabase' : 'local',
       summary: `Auto-resized 16:9 cover ${originalWidth}×${originalHeight} → 1600×900 + 800×450 WebP (${formatBytes(heroInfo.size)})`,
     };
   }
@@ -181,20 +200,24 @@ async function processImage(buffer, preset = 'cover', options = {}) {
     const id = makeId('gallery');
     const fullFile = `${id}-full.webp`;
     const thumbFile = `${id}-thumb.webp`;
-    const fullPath = path.join(UPLOADS_ROOT, 'gallery', fullFile);
-    const thumbPath = path.join(UPLOADS_ROOT, 'gallery', thumbFile);
 
-    const fullInfo = await sharp(buffer, { failOn: 'none' })
-      .rotate()
-      .resize(1600, 1200, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 84 })
-      .toFile(fullPath);
+    const [{ data: fullBuf, info: fullInfo }, { data: thumbBuf }] = await Promise.all([
+      sharp(buffer, { failOn: 'none' })
+        .rotate()
+        .resize(1600, 1200, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 84 })
+        .toBuffer({ resolveWithObject: true }),
+      sharp(buffer, { failOn: 'none' })
+        .rotate()
+        .resize(640, 480, { fit: 'cover', position: 'attention' })
+        .webp({ quality: 80 })
+        .toBuffer({ resolveWithObject: true }),
+    ]);
 
-    await sharp(buffer, { failOn: 'none' })
-      .rotate()
-      .resize(640, 480, { fit: 'cover', position: 'attention' })
-      .webp({ quality: 80 })
-      .toFile(thumbPath);
+    const [url, thumbUrl] = await Promise.all([
+      persistWebp('gallery', fullFile, fullBuf),
+      persistWebp('gallery', thumbFile, thumbBuf),
+    ]);
 
     const savingsPercent = Math.max(
       0,
@@ -203,8 +226,8 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
     return {
       preset: 'gallery',
-      url: `/uploads/gallery/${fullFile}`,
-      thumbUrl: `/uploads/gallery/${thumbFile}`,
+      url,
+      thumbUrl,
       originalWidth,
       originalHeight,
       originalBytes,
@@ -212,19 +235,19 @@ async function processImage(buffer, preset = 'cover', options = {}) {
       height: fullInfo.height,
       bytes: fullInfo.size,
       savingsPercent,
+      storage: isSupabaseConfigured() ? 'supabase' : 'local',
       summary: `Auto-resized gallery ${originalWidth}×${originalHeight} → ${fullInfo.width}×${fullInfo.height} + 4:3 thumb (${formatBytes(fullInfo.size)})`,
     };
   }
 
-  // Dedicated 'promo' flyer preset (preserves aspect ratio up to 1200px wide)
   const promoFile = `${makeId('promo')}.webp`;
-  const promoPath = path.join(UPLOADS_ROOT, 'promos', promoFile);
-  const promoInfo = await sharp(buffer, { failOn: 'none' })
+  const { data: promoBuf, info: promoInfo } = await sharp(buffer, { failOn: 'none' })
     .rotate()
     .resize(1200, 1600, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 85 })
-    .toFile(promoPath);
+    .toBuffer({ resolveWithObject: true });
 
+  const url = await persistWebp('promos', promoFile, promoBuf);
   const savingsPercent = Math.max(
     0,
     Math.round((1 - promoInfo.size / Math.max(originalBytes, 1)) * 100)
@@ -232,8 +255,8 @@ async function processImage(buffer, preset = 'cover', options = {}) {
 
   return {
     preset: 'promo',
-    url: `/uploads/promos/${promoFile}`,
-    thumbUrl: `/uploads/promos/${promoFile}`,
+    url,
+    thumbUrl: url,
     originalWidth,
     originalHeight,
     originalBytes,
@@ -241,14 +264,11 @@ async function processImage(buffer, preset = 'cover', options = {}) {
     height: promoInfo.height,
     bytes: promoInfo.size,
     savingsPercent,
+    storage: isSupabaseConfigured() ? 'supabase' : 'local',
     summary: `Auto-optimized promo flyer ${originalWidth}×${originalHeight} → ${promoInfo.width}×${promoInfo.height} WebP (${formatBytes(promoInfo.size)})`,
   };
 }
 
-/**
- * Generates a crisp square brand emblem SVG buffer and runs it through the exact same Sharp logo resizer.
- * Used for clean seed listings so zero broken or blank logos exist.
- */
 async function createSeedLogo(initials, bgHex, accentHex, subtitle = '') {
   const safeInit = String(initials).slice(0, 3).toUpperCase();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
