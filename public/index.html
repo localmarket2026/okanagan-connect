@@ -8,13 +8,29 @@
   <link rel="canonical" href="https://okanaganconnect.ca/" />
   <meta property="og:site_name" content="Okanagan Connect" />
   <meta property="og:title" content="Okanagan Connect — Kelowna &amp; Okanagan Valley Business Directory" />
+  <meta property="og:description" content="Discover trusted Kelowna and Okanagan Valley businesses, Kelowna Chamber of Commerce members, and local services on Okanagan Connect." />
   <meta property="og:url" content="https://okanaganconnect.ca/" />
+  <link rel="preload" as="image" href="/images/kelowna-lake-hero.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2315293d'/%3E%3Cpath d='M5 23.5L13.2 13.8L18.8 20L23.2 15.2L31 23.5Z' fill='%23e3961d'/%3E%3Cpath d='M5 26.2C9 24.4 13.5 27.6 18 25.8C22.5 24 27 27.4 31 25.6V30.5H5Z' fill='%234fa3d1'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="/css/styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Okanagan Connect",
+      "url": "https://okanaganconnect.ca/",
+      "description": "Automated Kelowna and Okanagan Valley business directory and Chamber of Commerce resource.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://okanaganconnect.ca/businesses?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -61,7 +77,19 @@
     </div>
   </header>
 
-  <main id="app-main" class="app-main"></main>
+  <main id="app-main" class="app-main">
+    <section class="hero" aria-label="Okanagan Connect Hero">
+      <img src="/images/kelowna-lake-hero.jpg" alt="Okanagan Lake and Kelowna at golden hour" class="hero-bg" width="1600" height="900" fetchpriority="high" decoding="async" />
+      <div class="hero-scrim"></div>
+      <div class="container hero-content">
+        <span class="hero-kicker">Kelowna &amp; Okanagan Valley, British Columbia</span>
+        <h1>Discover Trusted Local Businesses Across Kelowna</h1>
+        <p class="hero-lead">
+          The automated community directory built for Kelowna residents, newcomers, and Chamber of Commerce members—where every business goes in its own category and every uploaded photo is automatically resized for crisp presentation.
+        </p>
+      </div>
+    </section>
+  </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -87,7 +115,7 @@
       </div>
 
       <div class="footer-col">
-        <h4>Explore Kelowna</h4>
+        <h2 class="footer-heading">Explore Kelowna</h2>
         <a href="/businesses" data-nav="/businesses">Business Directory</a>
         <a href="/businesses?chamber=1" data-nav="/businesses?chamber=1">Chamber Members</a>
         <a href="/communities/kelowna" data-nav="/communities/kelowna">Kelowna Community</a>
@@ -95,7 +123,7 @@
       </div>
 
       <div class="footer-col">
-        <h4>For Businesses</h4>
+        <h2 class="footer-heading">For Businesses</h2>
         <a href="/become-a-partner" data-nav="/become-a-partner">Pricing &amp; Self-Serve Signup</a>
         <a href="/portal" data-nav="/portal">Partner Portal</a>
         <a href="/admin/import" data-nav="/admin/import">Chamber Member Import</a>
@@ -104,9 +132,9 @@
       </div>
 
       <div class="footer-col">
-        <h4>Kelowna Office</h4>
+        <h2 class="footer-heading">Kelowna Office</h2>
         <p class="footer-meta">Kelowna, British Columbia<br />Central Okanagan, Canada</p>
-        <p class="footer-meta">okanaganconnect.ca<br /><a href="mailto:support@okanaganconnect.ca" style="color:rgba(255,255,255,0.86);">support@okanaganconnect.ca</a></p>
+        <p class="footer-meta">okanaganconnect.ca<br /><a href="mailto:support@okanaganconnect.ca" style="color:rgba(255,255,255,0.92);">support@okanaganconnect.ca</a></p>
       </div>
     </div>
     <div class="container footer-bottom">

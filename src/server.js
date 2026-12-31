@@ -48,7 +48,36 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Static assets
+// Static assets & SEO crawl endpoints
+app.get('/robots.txt', (req, res) => {
+  const siteUrl = process.env.SITE_URL || 'https://okanaganconnect.ca';
+  res.type('text/plain').send(
+    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /portal\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const siteUrl = (process.env.SITE_URL || 'https://okanaganconnect.ca').replace(/\/+$/, '');
+  const staticUrls = ['/', '/businesses', '/communities', '/become-a-partner', '/faqs'];
+  const communityUrls = OKANAGAN_COMMUNITIES.map((c) => `/communities/${c.slug}`);
+  const bizRows = db
+    .prepare("SELECT slug, updated_at FROM businesses WHERE status = 'active' ORDER BY updated_at DESC")
+    .all();
+
+  const entries = [
+    ...staticUrls.map((p) => `<url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq></url>`),
+    ...communityUrls.map((p) => `<url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq></url>`),
+    ...bizRows.map(
+      (b) =>
+        `<url><loc>${siteUrl}/businesses/${encodeURIComponent(b.slug)}</loc><changefreq>weekly</changefreq></url>`
+    ),
+  ];
+
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>`
+  );
+});
+
 app.get('/favicon.ico', (req, res) => {
   res.type('image/svg+xml').send(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#15293d"/><path d="M5 23.5L13.2 13.8L18.8 20L23.2 15.2L31 23.5Z" fill="#e3961d"/><path d="M5 26.2C9 24.4 13.5 27.6 18 25.8C22.5 24 27 27.4 31 25.6V30.5H5Z" fill="#4fa3d1"/></svg>`

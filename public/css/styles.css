@@ -22,7 +22,7 @@
   --border-strong: hsl(35, 15%, 78%);
   --ink-900: hsl(212, 34%, 14%);
   --ink-700: hsl(212, 18%, 31%);
-  --ink-500: hsl(212, 12%, 48%);
+  --ink-500: hsl(212, 18%, 37%);
 
   /* Type & Spacing */
   --font-serif: 'DM Serif Display', Georgia, serif;
@@ -52,6 +52,10 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+.app-main {
+  min-height: calc(100vh - var(--header-height));
 }
 
 img {
@@ -289,13 +293,14 @@ p {
 }
 
 .btn-gold {
-  background: var(--gold-500);
-  color: #ffffff;
+  background: hsl(38, 86%, 56%);
+  color: var(--navy-950);
+  font-weight: 700;
 }
 
 .btn-gold:hover {
-  background: var(--gold-600);
-  color: #ffffff;
+  background: hsl(38, 88%, 50%);
+  color: var(--navy-950);
 }
 
 .btn-ghost {
@@ -653,8 +658,8 @@ p {
 }
 
 .badge-spotlight {
-  background: var(--gold-500);
-  color: #ffffff;
+  background: hsl(38, 86%, 56%);
+  color: var(--navy-950);
 }
 
 .badge-chamber {
@@ -1401,7 +1406,10 @@ textarea {
   gap: 0.55rem;
 }
 
-.footer-col h4 {
+.footer-col h4,
+.footer-col .footer-heading {
+  font-family: var(--font-sans);
+  font-weight: 700;
   margin: 0 0 0.85rem;
   font-size: 0.84rem;
   text-transform: uppercase;

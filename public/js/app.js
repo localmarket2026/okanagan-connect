@@ -205,7 +205,7 @@
 
     mainEl.innerHTML = `
       <section class="hero">
-        <img src="/images/kelowna-lake-hero.jpg" alt="Okanagan Lake and Kelowna at golden hour" class="hero-bg" />
+        <img src="/images/kelowna-lake-hero.jpg" alt="Okanagan Lake and Kelowna at golden hour" class="hero-bg" width="1600" height="900" fetchpriority="high" decoding="async" />
         <div class="hero-scrim"></div>
         <div class="container hero-content">
           <span class="hero-kicker">Kelowna &amp; Okanagan Valley, British Columbia</span>
