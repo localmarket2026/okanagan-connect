@@ -689,6 +689,45 @@ async function seedIfEmpty() {
       },
       service_areas: ['Kelowna', 'West Kelowna', 'Lake Country', 'Peachland', 'Vernon', 'Penticton', 'Summerland'],
     },
+    {
+      name: 'Kelowna Weed Wacker',
+      tagline: 'Wack ’Em, Pull ’Em, Spray ’Em, Haul ’Em — Okanagan weed removal & brush cutting',
+      description:
+        'Serving residential yards and large field brush cutting across Kelowna, West Kelowna, Lake Country, Peachland, and Penticton, Kelowna Weed Wacker tackles out-of-control and invasive Okanagan weeds—including Canada Thistle, Yellow Toadflax, Common Tansy, Scots Broom, and Curly Dock. Offering heavy-duty weed wacking, root-level hand pulling, standard or eco-friendly spraying, and complete yard waste hauling.',
+      category: 'Weed Control & Brush Clearing',
+      community: 'Kelowna',
+      address: 'Kelowna, BC',
+      service_area_only: 1,
+      phone: '(778) 581-5547',
+      email: 'tylerklippenstein@gmail.com',
+      website: 'https://kelownaweedwacker.ca/',
+      tier: 'standard',
+      is_chamber_member: 1,
+      is_featured: 1,
+      is_spotlight: 0,
+      is_claimed: 1,
+      owner_user_id: partner.id,
+      logo: makeStaticLogo('kelowna-weed-wacker'),
+      cover: makeStaticCover('kelowna-weed-wacker'),
+      promo_offer: {
+        title: 'Call or Text (778) 581-5547 for a Free Quote',
+        details: 'Fast free estimates for residential yards, hillside weed clearing, invasive weed removal, and large field brush cutting across the Okanagan.',
+        expires: 'Ongoing',
+      },
+      cta_buttons: [
+        { label: 'Request a Free Quote', url: 'https://kelownaweedwacker.ca/' },
+      ],
+      hours: {
+        Monday: '8:00 AM – 6:00 PM',
+        Tuesday: '8:00 AM – 6:00 PM',
+        Wednesday: '8:00 AM – 6:00 PM',
+        Thursday: '8:00 AM – 6:00 PM',
+        Friday: '8:00 AM – 6:00 PM',
+        Saturday: '8:00 AM – 4:00 PM',
+        Sunday: 'Closed',
+      },
+      service_areas: ['Kelowna', 'West Kelowna', 'Lake Country', 'Peachland', 'Penticton'],
+    },
   ];
 
   const insertStmt = db.prepare(`
