@@ -208,7 +208,7 @@ app.get('/api/bootstrap', (req, res) => {
   const featured = db
     .prepare(
       `SELECT * FROM businesses WHERE status = 'active' AND is_featured = 1
-       ORDER BY ${TIER_ORDER_SQL}, name ASC LIMIT 6`
+       ORDER BY is_spotlight DESC, ${TIER_ORDER_SQL}, name ASC LIMIT 12`
     )
     .all()
     .map(hydrateBusiness);

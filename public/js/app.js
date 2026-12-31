@@ -316,7 +316,7 @@
             <a href="/businesses" class="btn btn-ghost btn-sm" data-nav="/businesses">View All Businesses →</a>
           </div>
           <div class="business-grid">
-            ${featured.filter((b) => !spotlight || b.id !== spotlight.id).slice(0, 3).map(renderBusinessCard).join('')}
+            ${featured.map(renderBusinessCard).join('')}
           </div>
         </div>
       </section>
