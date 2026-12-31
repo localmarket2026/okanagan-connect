@@ -49,7 +49,29 @@
 
       <nav class="main-nav" id="main-nav" aria-label="Primary Navigation">
         <a href="/businesses" data-nav="/businesses">Directory</a>
-        <a href="/things-to-do" data-nav="/things-to-do">Things to Do</a>
+        <div class="nav-dropdown" id="explore-dropdown">
+          <button type="button" class="nav-dropdown-trigger" id="explore-trigger" aria-expanded="false" aria-haspopup="true">
+            Explore <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu" id="explore-menu" role="menu">
+            <a href="/things-to-do" data-nav="/things-to-do" role="menuitem">
+              <strong>Things to Do</strong>
+              <span>Attractions, recreation &amp; activities</span>
+            </a>
+            <a href="/community-events" data-nav="/community-events" role="menuitem">
+              <strong>Community Events</strong>
+              <span>Festivals, markets &amp; local events</span>
+            </a>
+            <a href="/home-and-living" data-nav="/home-and-living" role="menuitem">
+              <strong>Home &amp; Living</strong>
+              <span>Contractors, real estate &amp; pros</span>
+            </a>
+            <a href="/community-spotlight" data-nav="/community-spotlight" role="menuitem">
+              <strong>Community Spotlight</strong>
+              <span>Charities, nonprofits &amp; local stories</span>
+            </a>
+          </div>
+        </div>
         <a href="/communities" data-nav="/communities">Communities</a>
         <a href="/become-a-partner" data-nav="/become-a-partner">Add Your Business</a>
         <a href="/faqs" data-nav="/faqs">FAQs</a>
@@ -68,7 +90,10 @@
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <a href="/" data-nav="/">Home</a>
       <a href="/businesses" data-nav="/businesses">Business Directory</a>
-      <a href="/things-to-do" data-nav="/things-to-do">Things to Do (January)</a>
+      <a href="/things-to-do" data-nav="/things-to-do">Things to Do</a>
+      <a href="/community-events" data-nav="/community-events">Community Events</a>
+      <a href="/home-and-living" data-nav="/home-and-living">Home &amp; Living</a>
+      <a href="/community-spotlight" data-nav="/community-spotlight">Community Spotlight</a>
       <a href="/communities" data-nav="/communities">Kelowna &amp; Communities</a>
       <a href="/become-a-partner" data-nav="/become-a-partner">Add Your Business</a>
       <a href="/portal" data-nav="/portal">Partner Portal</a>
@@ -84,7 +109,7 @@
         <span class="hero-kicker">Kelowna &amp; Okanagan Valley, British Columbia</span>
         <h1>Discover Trusted Local Businesses Across Kelowna</h1>
         <p class="hero-lead">
-          The automated community directory built for Kelowna residents, newcomers, and Chamber of Commerce members—where every business goes in its own category and every uploaded photo is automatically resized for crisp presentation.
+          The automated community directory built for Kelowna residents, newcomers, and local businesses—where every business goes in its own category and every uploaded photo is automatically resized for crisp presentation.
         </p>
       </div>
     </section>
@@ -105,7 +130,7 @@
           </span>
         </a>
         <p class="footer-copy">
-          The automated local directory connecting residents, newcomers, and visitors with verified Kelowna businesses and Chamber of Commerce members—complete with automatic image optimization.
+          The automated local directory connecting residents, newcomers, and visitors with verified Kelowna businesses, events, attractions, and community stories across the Okanagan Valley.
         </p>
         <div class="footer-cta-row">
           <a href="/become-a-partner" class="btn btn-gold btn-sm" data-nav="/become-a-partner">List Your Business</a>
@@ -114,11 +139,12 @@
       </div>
 
       <div class="footer-col">
-        <h2 class="footer-heading">Explore Kelowna</h2>
+        <h2 class="footer-heading">Explore Okanagan</h2>
         <a href="/businesses" data-nav="/businesses">Business Directory</a>
-        <a href="/things-to-do" data-nav="/things-to-do">Things to Do (January)</a>
-        <a href="/businesses?chamber=1" data-nav="/businesses?chamber=1">Chamber Members</a>
-        <a href="/communities/kelowna" data-nav="/communities/kelowna">Kelowna Community</a>
+        <a href="/things-to-do" data-nav="/things-to-do">Things to Do</a>
+        <a href="/community-events" data-nav="/community-events">Community Events</a>
+        <a href="/home-and-living" data-nav="/home-and-living">Home &amp; Living</a>
+        <a href="/community-spotlight" data-nav="/community-spotlight">Community Spotlight</a>
         <a href="/communities" data-nav="/communities">All Okanagan Communities</a>
       </div>
 
@@ -174,6 +200,7 @@
   <script src="/js/cropper.js"></script>
   <script src="/js/pages-portal.js"></script>
   <script src="/js/pages-things-to-do.js"></script>
+  <script src="/js/pages-sections.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

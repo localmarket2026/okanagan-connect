@@ -58,7 +58,7 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const siteUrl = (process.env.SITE_URL || 'https://okanaganconnect.ca').replace(/\/+$/, '');
-  const staticUrls = ['/', '/businesses', '/things-to-do', '/communities', '/become-a-partner', '/faqs'];
+  const staticUrls = ['/', '/businesses', '/things-to-do', '/community-events', '/home-and-living', '/community-spotlight', '/communities', '/become-a-partner', '/faqs'];
   const communityUrls = OKANAGAN_COMMUNITIES.map((c) => `/communities/${c.slug}`);
   const bizRows = db
     .prepare("SELECT slug, updated_at FROM businesses WHERE status = 'active' ORDER BY updated_at DESC")
@@ -1013,6 +1013,32 @@ app.post('/api/admin/chamber/batch-logos', requireAdmin, upload.array('logos', 5
   }
 });
 
+// ---- Community Spotlight Nomination Endpoint ----
+app.post('/api/community/nominate', async (req, res) => {
+  const { organization, community, submitter_name, submitter_email, website, story } = req.body || {};
+  if (!organization || !submitter_name || !submitter_email || !story) {
+    return res.status(400).json({ error: 'Organization name, your name, email, and story are required.' });
+  }
+  const { sendEmail } = require('./mailer');
+  const safe = (v) => String(v || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  await sendEmail({
+    to: SUPPORT_EMAIL,
+    replyTo: String(submitter_email).trim(),
+    subject: `[Okanagan Connect Spotlight] Nomination: ${String(organization).trim()}`,
+    html: `<h2>New Community Spotlight Nomination</h2>
+      <p><strong>Organization / Person:</strong> ${safe(organization)}<br />
+      <strong>Community:</strong> ${safe(community || 'Kelowna')}<br />
+      <strong>Submitted by:</strong> ${safe(submitter_name)} (${safe(submitter_email)})<br />
+      ${website ? `<strong>Website:</strong> ${safe(website)}<br />` : ''}</p>
+      <p><strong>Story:</strong></p><p>${safe(story).replace(/\n/g, '<br />')}</p>`,
+  }).catch(() => {});
+
+  res.json({
+    ok: true,
+    message: `Thank you! Your nomination for ${String(organization).trim()} has been sent to our Okanagan Connect team.`,
+  });
+});
+
 // ---- Serve SPA shell for all frontend routes ----
 const INDEX_HTML = path.join(__dirname, '..', 'public', 'index.html');
 const PAGE_ROUTES = [
@@ -1020,6 +1046,9 @@ const PAGE_ROUTES = [
   '/businesses',
   '/businesses/:slug',
   '/things-to-do',
+  '/community-events',
+  '/home-and-living',
+  '/community-spotlight',
   '/communities',
   '/communities/:slug',
   '/become-a-partner',

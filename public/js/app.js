@@ -75,6 +75,11 @@
         pathname === target || (target !== '/' && pathname.startsWith(target + '/'));
       a.classList.toggle('active', isMatch);
     });
+    const exploreTrigger = document.getElementById('explore-trigger');
+    if (exploreTrigger) {
+      const isExplore = ['/things-to-do', '/community-events', '/home-and-living', '/community-spotlight'].includes(pathname);
+      exploreTrigger.classList.toggle('active', isExplore);
+    }
   }
 
   function navigate(path) {
@@ -85,6 +90,10 @@
     if (drawer) drawer.hidden = true;
     const toggle = document.getElementById('mobile-toggle');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    const dropdown = document.getElementById('explore-dropdown');
+    if (dropdown) dropdown.classList.remove('open');
+    const trigger = document.getElementById('explore-trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderRoute();
   }
@@ -96,6 +105,7 @@
       refreshBootstrap,
       navigate,
       toast,
+      renderBusinessCard,
     };
   }
 
@@ -277,6 +287,52 @@
               </a>`
               )
               .join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Explore Okanagan Connect — 4 Dedicated Local Guides -->
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Explore Okanagan Connect</h2>
+              <p>Dedicated local guides for attractions, monthly events, trusted home services, and inspiring community stories across all 9 Okanagan communities.</p>
+            </div>
+          </div>
+          <div class="explore-hub-grid">
+            <a href="/things-to-do" class="explore-hub-card" data-nav="/things-to-do">
+              <div class="explore-hub-media"><img src="/images/okanagan-january-hero.webp" alt="Things to Do in the Okanagan" loading="lazy" /></div>
+              <div class="explore-hub-body">
+                <h3>Things to Do</h3>
+                <p class="muted-sm">Attractions, recreation &amp; activities — starting with 45 January picks.</p>
+                <span class="explore-hub-link">Explore January →</span>
+              </div>
+            </a>
+            <a href="/community-events" class="explore-hub-card" data-nav="/community-events">
+              <div class="explore-hub-media"><img src="/images/okanagan-events-hero.webp" alt="Okanagan Community Events" loading="lazy" /></div>
+              <div class="explore-hub-body">
+                <h3>Community Events</h3>
+                <p class="muted-sm">Festivals, winter markets, hockey nights &amp; local events across 9 towns.</p>
+                <span class="explore-hub-link">View January Events →</span>
+              </div>
+            </a>
+            <a href="/home-and-living" class="explore-hub-card" data-nav="/home-and-living">
+              <div class="explore-hub-media"><img src="/images/okanagan-home-living-hero.webp" alt="Home and Living in Kelowna" loading="lazy" /></div>
+              <div class="explore-hub-body">
+                <h3>Home &amp; Living</h3>
+                <p class="muted-sm">Trusted Kelowna contractors, real estate &amp; professional services.</p>
+                <span class="explore-hub-link">Browse Local Pros →</span>
+              </div>
+            </a>
+            <a href="/community-spotlight" class="explore-hub-card" data-nav="/community-spotlight">
+              <div class="explore-hub-media"><img src="/images/okanagan-spotlight-hero.webp" alt="Okanagan Community Spotlight" loading="lazy" /></div>
+              <div class="explore-hub-body">
+                <h3>Community Spotlight</h3>
+                <p class="muted-sm">Local charities, nonprofits &amp; inspiring Okanagan community stories.</p>
+                <span class="explore-hub-link">Read Local Stories →</span>
+              </div>
+            </a>
           </div>
         </div>
       </section>
@@ -1025,6 +1081,12 @@
       await renderBusinessDetail(slug);
     } else if (pathname === '/things-to-do') {
       window.OkanaganThingsToDo.renderThingsToDo(mainEl, ctx);
+    } else if (pathname === '/community-events') {
+      window.OkanaganHubPages.renderCommunityEvents(mainEl, ctx);
+    } else if (pathname === '/home-and-living') {
+      await window.OkanaganHubPages.renderHomeAndLiving(mainEl, ctx);
+    } else if (pathname === '/community-spotlight') {
+      window.OkanaganHubPages.renderCommunitySpotlight(mainEl, ctx);
     } else if (pathname === '/communities') {
       await renderCommunities(null);
     } else if (pathname.startsWith('/communities/')) {
@@ -1057,12 +1119,28 @@
 
   // Global SPA link interception
   document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('explore-dropdown');
+    const trigger = document.getElementById('explore-trigger');
+    if (dropdown && trigger && !dropdown.contains(e.target)) {
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
     const link = e.target.closest('a[data-nav]');
     if (!link) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     navigate(link.getAttribute('data-nav'));
   });
+
+  const exploreTrigger = document.getElementById('explore-trigger');
+  const exploreDropdown = document.getElementById('explore-dropdown');
+  if (exploreTrigger && exploreDropdown) {
+    exploreTrigger.onclick = () => {
+      const next = !exploreDropdown.classList.contains('open');
+      exploreDropdown.classList.toggle('open', next);
+      exploreTrigger.setAttribute('aria-expanded', String(next));
+    };
+  }
 
   window.addEventListener('popstate', () => renderRoute());
 
