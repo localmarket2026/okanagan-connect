@@ -230,7 +230,6 @@
           <div class="hero-actions">
             <a href="/businesses" class="btn btn-primary" data-nav="/businesses">Browse Full Directory</a>
             <a href="/become-a-partner" class="btn btn-outline-light" data-nav="/become-a-partner">List Your Business</a>
-            <a href="/admin/import" class="btn btn-outline-light" data-nav="/admin/import">Chamber Bulk Importer</a>
           </div>
 
           <div class="hero-stats">
@@ -335,7 +334,6 @@
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
               <a href="/businesses?chamber=1" class="btn btn-ghost btn-sm" data-nav="/businesses?chamber=1">All Chamber Listings</a>
-              <a href="/admin/import" class="btn btn-primary btn-sm" data-nav="/admin/import">+ Import Chamber Members</a>
             </div>
           </div>
           <div class="business-grid">
@@ -387,11 +385,11 @@
             <span class="hero-kicker">100% Automated Business Onboarding</span>
             <h2 style="margin-bottom:0.85rem;">Upload Your Own Listing—We Handle the Image Resizing</h2>
             <p style="color:rgba(255,255,255,0.82);max-width:560px;">
-              Whether you're importing Kelowna Chamber of Commerce members in bulk or signing up as a local partner, every logo is automatically trimmed to a sharp 400×400 WebP square and every cover photo is interactively framed to crisp 16:9 WebP.
+              Sign up as a local Okanagan partner or claim your existing Kelowna Chamber listing—every logo is automatically trimmed to a sharp 400×400 WebP square and every cover photo is interactively framed to crisp 16:9 WebP.
             </p>
             <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
               <a href="/become-a-partner" class="btn btn-gold" data-nav="/become-a-partner">Create Your Business Listing</a>
-              <a href="/admin/import" class="btn btn-outline-light" data-nav="/admin/import">Open Chamber Importer</a>
+              <a href="/businesses?chamber=1" class="btn btn-outline-light" data-nav="/businesses?chamber=1">Claim a Chamber Listing</a>
             </div>
           </div>
           <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);box-shadow:var(--shadow-lg);">
@@ -973,11 +971,11 @@
           </div>
           <div class="card">
             <h3>Can every Kelowna business go into its own category?</h3>
-            <p class="muted">Yes. Both during self-serve business signup and during Chamber CSV/single imports, you can choose an existing category or type any custom category name. New categories are created automatically, and the public directory dynamically displays only categories that contain active businesses—so visitors never click an empty category.</p>
+            <p class="muted">Yes. During self-serve business signup, you can choose an existing category or type any custom category name. New categories are created automatically, and the public directory dynamically displays only categories that contain active businesses—so visitors never click an empty category.</p>
           </div>
           <div class="card">
-            <h3>How do Kelowna Chamber of Commerce members get added and claim their listings?</h3>
-            <p class="muted">Using the <strong>Chamber Importer</strong> (<code>/admin/import</code>), you can quick-add members one by one with their logo, name, address, and category, or upload an entire CSV spreadsheet plus a batch folder of logos (auto-matched by filename and auto-resized to 400×400 WebP). Each member appears live with a <strong>Claim This Business</strong> button. Owners whose business email matches their listed website domain are verified automatically; all other claims go to your Admin Console for 1-click approval.</p>
+            <h3>How do Kelowna Chamber of Commerce members claim their listings?</h3>
+            <p class="muted">Kelowna Chamber of Commerce members listed in the directory appear with a <strong>Claim Business</strong> button. Click it to create your Partner Portal login—owners whose business email matches their listed website domain are verified automatically, and all other claims are verified promptly by our Kelowna team.</p>
           </div>
           <div class="card">
             <h3>Can businesses edit their own listings anytime?</h3>
