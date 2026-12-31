@@ -17,6 +17,17 @@
       .replace(/"/g, '&quot;');
   }
 
+  function isPaidProfile(b) {
+    const tier = String(b?.tier || '').toLowerCase();
+    return Boolean(tier && tier !== 'free' && tier !== 'chamber');
+  }
+
+  function toTelHref(phone) {
+    const digits = String(phone || '').replace(/\D+/g, '');
+    if (!digits) return '';
+    return `tel:${digits.length === 10 ? '+1' + digits : '+' + digits}`;
+  }
+
   function toast(message, type = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${type === 'success' ? 'toast-success' : type === 'error' ? 'toast-error' : ''}`;
@@ -132,7 +143,13 @@
 
           <div class="biz-card-meta">
             <span>${b.service_area_only ? `Serves ${esc((b.service_areas || [b.community]).join(', '))}` : esc(b.address || `${b.community}, BC`)}</span>
-            ${b.phone ? `<span>${esc(b.phone)}</span>` : ''}
+            ${
+              b.phone
+                ? isPaidProfile(b)
+                  ? `<span><a href="${toTelHref(b.phone)}" style="font-weight:600;">${esc(b.phone)}</a></span>`
+                  : `<span>${esc(b.phone)}</span>`
+                : ''
+            }
           </div>
 
           <div class="biz-card-footer">
@@ -290,7 +307,7 @@
                 <div class="biz-logo-box">${spotlight.logo_url ? `<img src="${esc(spotlight.logo_url)}" alt="${esc(spotlight.name)}" />` : ''}</div>
                 <div>
                   <h3 style="font-size:1.35rem;">${esc(spotlight.name)}</h3>
-                  <span class="muted-sm">${esc(spotlight.address)}</span>
+                  <span class="muted-sm">${esc(spotlight.address)}${spotlight.phone && isPaidProfile(spotlight) ? ` · <a href="${toTelHref(spotlight.phone)}" style="font-weight:600;">${esc(spotlight.phone)}</a>` : spotlight.phone ? ` · ${esc(spotlight.phone)}` : ''}</span>
                 </div>
               </div>
               <p style="color:var(--ink-700);margin:0.25rem 0 0.5rem;">${esc(spotlight.description)}</p>
@@ -603,7 +620,7 @@
             </div>
 
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;padding-top:0.75rem;">
-              ${b.phone ? `<a href="tel:${esc(b.phone)}" class="btn btn-primary">Call ${esc(b.phone)}</a>` : ''}
+              ${b.phone && isPaidProfile(b) ? `<a href="${toTelHref(b.phone)}" class="btn btn-primary">Call ${esc(b.phone)}</a>` : ''}
               ${b.website ? `<a href="${esc(b.website)}" target="_blank" rel="noopener" class="btn btn-lake">Visit Website ↗</a>` : ''}
               ${!b.is_claimed ? `<a href="/claim/${esc(b.slug)}" class="btn btn-gold" data-nav="/claim/${esc(b.slug)}">Claim This Business</a>` : ''}
             </div>
@@ -728,7 +745,11 @@
                   b.phone
                     ? `<div>
                         <div class="muted-sm">Phone</div>
-                        <strong>${esc(b.phone)}</strong>
+                        ${
+                          isPaidProfile(b)
+                            ? `<strong><a href="${toTelHref(b.phone)}">${esc(b.phone)}</a></strong>`
+                            : `<strong>${esc(b.phone)}</strong>`
+                        }
                         <div style="margin-top:0.35rem;"><button type="button" class="btn btn-ghost btn-sm" data-copy="${esc(b.phone)}">Copy Phone</button></div>
                       </div>`
                     : ''
