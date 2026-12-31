@@ -915,7 +915,10 @@ window.OkanaganPortalPages = (() => {
               <h1>Kelowna Chamber Importer &amp; Directory Admin</h1>
               <p>Add Kelowna Chamber of Commerce members with logo, name, address, and their own category—every uploaded logo is automatically trimmed &amp; resized to 400×400 WebP.</p>
             </div>
-            <div style="display:flex;gap:0.5rem;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" id="admin-test-email">
+                ${overview.resendConfigured ? 'Send Test Email (Resend)' : 'Test Resend Email'}
+              </button>
               <a href="/businesses" class="btn btn-outline-light btn-sm" data-nav="/businesses">View Live Directory</a>
               <a href="/portal" class="btn btn-outline-light btn-sm" data-nav="/portal">Partner Portal</a>
             </div>
@@ -1112,6 +1115,23 @@ window.OkanaganPortalPages = (() => {
           draw();
         };
       });
+
+      const testEmailBtn = document.getElementById('admin-test-email');
+      if (testEmailBtn) {
+        testEmailBtn.onclick = async () => {
+          testEmailBtn.disabled = true;
+          try {
+            const r = await fetch('/api/admin/test-email', { method: 'POST' });
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error || 'Could not send test email');
+            ctx.toast(d.message, 'success');
+          } catch (err) {
+            ctx.toast(err.message, 'error');
+          } finally {
+            testEmailBtn.disabled = false;
+          }
+        };
+      }
 
       // Quick Add Single Chamber Member
       const csForm = document.getElementById('chamber-single-form');

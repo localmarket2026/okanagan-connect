@@ -17,6 +17,15 @@ const {
   seedIfEmpty,
 } = require('./db');
 const { processImage, UPLOADS_ROOT } = require('./imageProcessor');
+const {
+  SUPPORT_EMAIL,
+  isResendConfigured,
+  sendInquiryEmail,
+  sendWelcomeListingEmail,
+  sendClaimNotificationEmail,
+  sendClaimDecisionEmail,
+  sendTestEmail,
+} = require('./mailer');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3456);
@@ -260,8 +269,8 @@ app.get('/api/businesses/:slug', (req, res) => {
   res.json({ business, related });
 });
 
-app.post('/api/businesses/:slug/inquiries', (req, res) => {
-  const biz = db.prepare('SELECT id, name FROM businesses WHERE slug = ?').get(req.params.slug);
+app.post('/api/businesses/:slug/inquiries', async (req, res) => {
+  const biz = db.prepare('SELECT id, name, slug, email FROM businesses WHERE slug = ?').get(req.params.slug);
   if (!biz) return res.status(404).json({ error: 'Business not found.' });
 
   const { sender_name, sender_email, sender_phone, message } = req.body || {};
@@ -269,11 +278,24 @@ app.post('/api/businesses/:slug/inquiries', (req, res) => {
     return res.status(400).json({ error: 'Name, email, and message are required.' });
   }
 
+  const inquiry = {
+    sender_name: String(sender_name).trim(),
+    sender_email: String(sender_email).trim(),
+    sender_phone: String(sender_phone || '').trim(),
+    message: String(message).trim(),
+  };
+
   db.prepare(
     'INSERT INTO inquiries (business_id, sender_name, sender_email, sender_phone, message) VALUES (?, ?, ?, ?, ?)'
-  ).run(biz.id, String(sender_name).trim(), String(sender_email).trim(), String(sender_phone || '').trim(), String(message).trim());
+  ).run(biz.id, inquiry.sender_name, inquiry.sender_email, inquiry.sender_phone, inquiry.message);
 
-  res.json({ ok: true, message: `Your inquiry has been sent to ${biz.name}.` });
+  const emailResult = await sendInquiryEmail({ business: biz, inquiry }).catch(() => ({ sent: false }));
+
+  res.json({
+    ok: true,
+    emailSent: Boolean(emailResult?.sent),
+    message: `Your inquiry has been sent to ${biz.name}.`,
+  });
 });
 
 // ---- Auth Routes ----
@@ -353,7 +375,7 @@ app.post('/api/upload/image', upload.single('file'), async (req, res) => {
 
 // ---- Self-Serve Partner Onboarding & Portal ----
 
-app.post('/api/partner/onboard', (req, res) => {
+app.post('/api/partner/onboard', async (req, res) => {
   try {
     let user = getAuthUser(req);
     const body = req.body || {};
@@ -465,6 +487,7 @@ app.post('/api/partner/onboard', (req, res) => {
     const created = hydrateBusiness(
       db.prepare('SELECT * FROM businesses WHERE id = ?').get(Number(info.lastInsertRowid))
     );
+    await sendWelcomeListingEmail({ business: created, user }).catch(() => {});
     res.json({ ok: true, business: created, user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role } });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Could not publish listing.' });
@@ -571,7 +594,7 @@ app.put('/api/partner/listings/:id', requireAuth, (req, res) => {
 
 // ---- Verified Claim Flow ----
 
-app.post('/api/claim/:slug', (req, res) => {
+app.post('/api/claim/:slug', async (req, res) => {
   const biz = db.prepare('SELECT * FROM businesses WHERE slug = ?').get(req.params.slug);
   if (!biz) return res.status(404).json({ error: 'Listing not found.' });
   if (biz.is_claimed) {
@@ -633,6 +656,14 @@ app.post('/api/claim/:slug', (req, res) => {
     ).run(user.id, nextTier, cleanEmail, biz.id);
   }
 
+  await sendClaimNotificationEmail({
+    business: biz,
+    claimantEmail: cleanEmail,
+    claimantName: user.full_name || full_name || 'Business Owner',
+    autoVerified,
+    verificationNote: String(verification_note || '').trim(),
+  }).catch(() => {});
+
   res.json({
     ok: true,
     autoVerified,
@@ -671,10 +702,30 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
     )
     .all();
 
-  res.json({ businesses, claims, categories });
+  res.json({
+    businesses,
+    claims,
+    categories,
+    resendConfigured: isResendConfigured(),
+    supportEmail: SUPPORT_EMAIL,
+  });
 });
 
-app.post('/api/admin/claims/:id/decision', requireAdmin, (req, res) => {
+app.post('/api/admin/test-email', requireAdmin, async (req, res) => {
+  if (!isResendConfigured()) {
+    return res.status(400).json({
+      error: `RESEND_API_KEY is not set yet on this environment. Add RESEND_API_KEY in Vercel Project Settings to send emails from ${SUPPORT_EMAIL}.`,
+    });
+  }
+  const to = String(req.body?.to || SUPPORT_EMAIL).trim();
+  const result = await sendTestEmail(to);
+  if (!result.sent) {
+    return res.status(502).json({ error: `Resend error: ${result.error || result.reason}` });
+  }
+  res.json({ ok: true, id: result.id, message: `Test email sent via Resend to ${to}!` });
+});
+
+app.post('/api/admin/claims/:id/decision', requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const { decision } = req.body || {};
   if (!['approved', 'rejected'].includes(decision)) {
@@ -682,6 +733,7 @@ app.post('/api/admin/claims/:id/decision', requireAdmin, (req, res) => {
   }
   const claim = db.prepare('SELECT * FROM claim_requests WHERE id = ?').get(id);
   if (!claim) return res.status(404).json({ error: 'Claim request not found.' });
+  const biz = db.prepare('SELECT name FROM businesses WHERE id = ?').get(claim.business_id);
 
   db.prepare('UPDATE claim_requests SET status = ? WHERE id = ?').run(decision, id);
   if (decision === 'approved') {
@@ -689,6 +741,13 @@ app.post('/api/admin/claims/:id/decision', requireAdmin, (req, res) => {
       `UPDATE businesses SET owner_user_id = ?, is_claimed = 1, email = COALESCE(NULLIF(email,''), ?), updated_at = datetime('now') WHERE id = ?`
     ).run(claim.user_id, claim.business_email, claim.business_id);
   }
+
+  await sendClaimDecisionEmail({
+    businessName: biz ? biz.name : 'Your Business',
+    claimantEmail: claim.business_email,
+    decision,
+  }).catch(() => {});
+
   res.json({ ok: true });
 });
 
